@@ -113,6 +113,9 @@ public class CostService {
         double totalCompras = 0;
         int entradasSinCosto = 0;
         for (StockEntry e : movimientos.listarEntradas()) {
+            if (MovementService.esEntradaAutomatica(e)) {
+                continue; // inventario inicial o ajuste de la ficha: no es una compra
+            }
             LocalDate dia = dia(e.getFecha());
             if (dia == null || (desde != null && dia.isBefore(desde)) || (hasta != null && dia.isAfter(hasta))) {
                 continue;

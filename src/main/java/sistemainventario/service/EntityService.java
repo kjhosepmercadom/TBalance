@@ -88,12 +88,34 @@ public abstract class EntityService<T extends IdentifiedEntity> {
         }
         Optional<T> guardado = repositorio.buscarPorId(entidad.getId());
         if (guardado.isPresent()) {
-            conservarEstado(guardado.get(), entidad);
+            T anterior = guardado.get();
+            conservarEstado(anterior, entidad);
             repositorio.actualizar(entidad);
+            despuesDeActualizar(anterior, entidad);
         } else {
             repositorio.agregar(entidad);
+            despuesDeAgregar(entidad);
         }
         return entidad;
+    }
+
+    /**
+     * Paso opcional del método plantilla: se ejecuta justo después de crear
+     * un registro nuevo. Por defecto no hace nada.
+     *
+     * @param nueva entidad ya guardada
+     */
+    protected void despuesDeAgregar(T nueva) {
+    }
+
+    /**
+     * Paso opcional del método plantilla: se ejecuta justo después de
+     * modificar un registro. Por defecto no hace nada.
+     *
+     * @param anterior cómo estaba antes de guardar
+     * @param nueva    cómo quedó
+     */
+    protected void despuesDeActualizar(T anterior, T nueva) {
     }
 
     /**
