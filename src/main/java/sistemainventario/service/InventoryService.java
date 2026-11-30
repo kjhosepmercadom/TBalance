@@ -28,6 +28,8 @@ import java.util.stream.Collectors;
 public class InventoryService extends EntityService<Product> {
 
     private CategoryService categorias;
+    /** Quien deja constancia en Entradas/Salidas del stock que se escribe en la ficha. */
+    private RegistroDeStock registroDeStock;
     /** Lo que maneja el negocio; por defecto, todo permitido (solo se usa si el perfil no existe). */
     private Supplier<BusinessCapabilities> capacidades = () -> BusinessCapabilities.desde(null,
             new BusinessCapabilities(true, ControlVencimiento.OPCIONAL, true, false, true));
@@ -45,6 +47,40 @@ public class InventoryService extends EntityService<Product> {
     public void usarCategorias(CategoryService categorias) {
         this.categorias = categorias;
         categorias.usarProductos(this::listarTodos);
+    }
+
+    /**
+     * Conecta el registro de movimientos: cuando se crea un producto con
+     * unidades, o se corrige su stock desde la ficha, queda anotado en
+     * Entradas (o Salidas) sin que la persona tenga que hacerlo aparte.
+     *
+     * @param registro quien anota esos movimientos
+     */
+    public void usarRegistroDeStock(RegistroDeStock registro) {
+        this.registroDeStock = registro;
+    }
+
+    @Override
+    protected void despuesDeAgregar(Product nuevo) {
+        if (registroDeStock != null) {
+            registroDeStock.productoCreado(nuevo);
+        }
+    }
+
+    @Override
+    protected void despuesDeActualizar(Product anterior, Product nuevo) {
+        if (registroDeStock != null) {
+            registroDeStock.stockCorregido(anterior, nuevo);
+        }
+    }
+
+    /** Lo que InventoryService necesita de quien anota los movimientos (bajo acoplamiento). */
+    public interface RegistroDeStock {
+        /** Producto nuevo: sus unidades iniciales entran como "Inventario inicial". */
+        void productoCreado(Product nuevo);
+
+        /** Ficha editada: la diferencia de stock queda como entrada o salida de ajuste. */
+        void stockCorregido(Product anterior, Product nuevo);
     }
 
     /**
