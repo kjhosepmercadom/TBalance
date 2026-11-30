@@ -1289,6 +1289,14 @@ Jabón de baño	1.800	2.500	36"></textarea>
             class="w-full px-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-400 transition placeholder-gray-400"/>
         </div>
       </div>
+      <div>
+        <button type="button" onclick="agregarLineaVenta()" class="w-full px-4 py-2 text-sm font-semibold text-brand-600 dark:text-brand-400 border border-brand-300 dark:border-brand-700 rounded-xl hover:bg-brand-50 dark:hover:bg-brand-900/20 transition">+ Agregar a la cuenta</button>
+        <p class="text-xs text-gray-400 mt-1.5">Para vender varios productos en la misma cuenta, agregue cada uno y luego registre la venta.</p>
+      </div>
+      <div id="ven-carrito" class="hidden">
+        <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">En esta cuenta</label>
+        <ul id="ven-carrito-lista" class="divide-y divide-gray-100 dark:divide-gray-700 border border-gray-100 dark:border-gray-700 rounded-xl overflow-hidden"></ul>
+      </div>
       <div class="tb-pago-sel">
         <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5 uppercase tracking-wider">Método de pago</label>
         <div class="tb-pago-opciones" id="ven-metodos" role="radiogroup" aria-label="Método de pago"><button type="button" role="radio" data-m="Efectivo" onclick="tbPagoElegir('ven', 'Efectivo')" class="activo" aria-checked="true"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="2" /> <circle cx="12" cy="12" r="2" /> <path d="M6 12h.01M18 12h.01" /></svg><span>Efectivo</span></button><button type="button" role="radio" data-m="Nequi" onclick="tbPagoElegir('ven', 'Nequi')" aria-checked="false"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></svg><span>Nequi</span></button><button type="button" role="radio" data-m="Daviplata" onclick="tbPagoElegir('ven', 'Daviplata')" aria-checked="false"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2" /> <path d="M12 18h.01" /></svg><span>Daviplata</span></button><button type="button" role="radio" data-m="Bre-B" onclick="tbPagoElegir('ven', 'Bre-B')" aria-checked="false"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg><span>Bre-B</span></button><button type="button" role="radio" data-m="Transferencia Bancolombia" onclick="tbPagoElegir('ven', 'Transferencia Bancolombia')" aria-checked="false"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18v-7" /> <path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /> <path d="M14 18v-7" /> <path d="M18 18v-7" /> <path d="M3 22h18" /> <path d="M6 18v-7" /></svg><span>Bancolombia</span></button><button type="button" role="radio" data-m="Tarjeta débito" onclick="tbPagoElegir('ven', 'Tarjeta débito')" aria-checked="false"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2" /> <line x1="2" x2="22" y1="10" y2="10" /> <path d="M6 14h2" /></svg><span>Débito</span></button><button type="button" role="radio" data-m="Tarjeta crédito" onclick="tbPagoElegir('ven', 'Tarjeta crédito')" aria-checked="false"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2" /> <line x1="2" x2="22" y1="10" y2="10" /> <path d="M6 14h2" /></svg><span>Crédito</span></button><button type="button" role="radio" data-m="Fiado" onclick="tbPagoElegir('ven', 'Fiado')" aria-checked="false"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /></svg><span>Fiado</span></button></div>
@@ -4533,18 +4541,30 @@ function renderTablaVentas() {
   }).join('');
 }
 
+// Cuenta de la venta: varios productos en una misma venta.
+// Cada línea: { productoId, varianteId, cantidad, precio }. Lo que está en los campos de arriba
+// (producto, cantidad, precio) es la línea que se está escribiendo; se agrega con "Agregar a la cuenta"
+// o sola al registrar la venta.
+let ventaCarrito = [];
+
 function openModalVenta() {
   const prodSel = document.getElementById('ven-producto');
   prodSel.innerHTML = '<option value="">Seleccionar producto...</option>' +
     state.productos.map(function(p) { return '<option value="' + p.id + '">' + esc(p.nombre) + ' (stock: ' + p.stock + ')</option>'; }).join('');
-  document.getElementById('ven-cantidad').value = '';
-  document.getElementById('ven-precio').value   = '';
-  document.getElementById('ven-total-display').textContent = '$ 0';
+  ventaCarrito = [];
+  limpiarLineaVenta();
   tbPagoReiniciar('ven');
   document.getElementById('ven-error').classList.add('hidden');
-  tbVarActualizar('ven');
   tbFiltroProductos('ven', false);
+  dibujarCarritoVenta();
   openModal('modal-venta');
+}
+
+function limpiarLineaVenta() {
+  document.getElementById('ven-producto').value = '';
+  document.getElementById('ven-cantidad').value = '';
+  document.getElementById('ven-precio').value   = '';
+  tbVarActualizar('ven');
 }
 
 function actualizarPrecioVenta() {
@@ -4558,24 +4578,112 @@ function actualizarPrecioVenta() {
   calcularTotalVenta();
 }
 
+// Lee la línea que se está escribiendo. Devuelve { linea } si está completa, { vacia: true } si no
+// se escribió nada, o { error } con lo que falta.
+function leerLineaVenta() {
+  const prodId = document.getElementById('ven-producto').value;
+  const cantTxt = document.getElementById('ven-cantidad').value;
+  if (!prodId && !cantTxt) return { vacia: true };
+  const cant   = parseFloat(cantTxt);
+  const precio = parseFloat(document.getElementById('ven-precio').value);
+  if (!prodId || isNaN(cant) || cant <= 0 || isNaN(precio) || precio < 0) return { error: 'Complete producto, cantidad y precio.' };
+  const prod = state.productos.find(function(p) { return p.id === prodId; });
+  const varianteId = tbVarLeer('ven', prod);
+  if (varianteId === null) return { error: 'Elija la talla o color.' };
+  return { linea: { productoId: prodId, varianteId: varianteId || null, cantidad: cant, precio: precio } };
+}
+
+function stockDisponibleVenta(productoId, varianteId) {
+  const prod = state.productos.find(function(p) { return p.id === productoId; });
+  if (!prod) return 0;
+  const v = varianteId ? (prod.variantes || []).find(function(x) { return x.id === varianteId; }) : null;
+  return Number((v ? v.stock : prod.stock) || 0);
+}
+
+// Suma la línea a la cuenta (si ya hay el mismo producto y talla, junta las cantidades). Devuelve el error o ''.
+function sumarLineaACuenta(linea) {
+  const existente = ventaCarrito.find(function(l) { return l.productoId === linea.productoId && l.varianteId === linea.varianteId; });
+  const total = linea.cantidad + (existente ? existente.cantidad : 0);
+  const disponible = stockDisponibleVenta(linea.productoId, linea.varianteId);
+  if (disponible < total) return 'Stock insuficiente de ' + tbNombreConVariante(linea.productoId, linea.varianteId) + '. Disponible: ' + disponible;
+  if (existente) { existente.cantidad = total; existente.precio = linea.precio; } else { ventaCarrito.push(linea); }
+  return '';
+}
+
+function agregarLineaVenta() {
+  const errEl = document.getElementById('ven-error');
+  const leida = leerLineaVenta();
+  if (leida.vacia || leida.error) {
+    errEl.textContent = leida.error || 'Elija un producto y la cantidad.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  const error = sumarLineaACuenta(leida.linea);
+  if (error) { errEl.textContent = error; errEl.classList.remove('hidden'); return; }
+  errEl.classList.add('hidden');
+  limpiarLineaVenta();
+  dibujarCarritoVenta();
+}
+
+function quitarLineaVenta(indice) {
+  ventaCarrito.splice(indice, 1);
+  dibujarCarritoVenta();
+}
+
+function cambiarCantidadLineaVenta(indice, entrada) {
+  const linea = ventaCarrito[indice];
+  const cant = parseFloat(entrada.value);
+  if (!linea || isNaN(cant) || cant <= 0) { entrada.value = linea ? linea.cantidad : ''; return; }
+  const disponible = stockDisponibleVenta(linea.productoId, linea.varianteId);
+  if (cant > disponible) {
+    entrada.value = linea.cantidad;
+    const errEl = document.getElementById('ven-error');
+    errEl.textContent = 'Stock insuficiente de ' + tbNombreConVariante(linea.productoId, linea.varianteId) + '. Disponible: ' + disponible;
+    errEl.classList.remove('hidden');
+    return;
+  }
+  linea.cantidad = cant;
+  dibujarCarritoVenta();
+}
+
+function dibujarCarritoVenta() {
+  const caja = document.getElementById('ven-carrito');
+  const lista = document.getElementById('ven-carrito-lista');
+  caja.classList.toggle('hidden', ventaCarrito.length === 0);
+  lista.innerHTML = ventaCarrito.map(function(l, i) {
+    return '<li class="flex items-center gap-2 px-3 py-2 text-sm bg-white dark:bg-gray-800">' +
+      '<span class="flex-1 min-w-0 truncate text-gray-800 dark:text-gray-100">' + esc(tbNombreConVariante(l.productoId, l.varianteId)) + '</span>' +
+      '<input type="number" min="0" step="any" value="' + l.cantidad + '" onchange="cambiarCantidadLineaVenta(' + i + ', this)" aria-label="Cantidad" ' +
+        'class="w-16 px-2 py-1 text-sm text-center border border-gray-200 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-white"/>' +
+      '<span class="w-24 text-right font-semibold text-gray-700 dark:text-gray-200">$ ' + fmt(l.cantidad * l.precio) + '</span>' +
+      '<button type="button" onclick="quitarLineaVenta(' + i + ')" aria-label="Quitar de la cuenta" class="text-gray-400 hover:text-red-500 transition p-1">' +
+        '<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>' +
+      '</li>';
+  }).join('');
+  calcularTotalVenta();
+}
+
+// Total = lo que ya está en la cuenta + la línea que se está escribiendo (si está completa).
 function calcularTotalVenta() {
+  let total = ventaCarrito.reduce(function(suma, l) { return suma + l.cantidad * l.precio; }, 0);
   const cant   = parseFloat(document.getElementById('ven-cantidad').value) || 0;
   const precio = parseFloat(document.getElementById('ven-precio').value) || 0;
-  document.getElementById('ven-total-display').textContent = '$ ' + fmt(cant * precio);
+  total += cant * precio;
+  document.getElementById('ven-total-display').textContent = '$ ' + fmt(total);
 }
 
 function submitVenta() {
-  const prodId = document.getElementById('ven-producto').value;
-  const cant   = parseFloat(document.getElementById('ven-cantidad').value);
-  const precio = parseFloat(document.getElementById('ven-precio').value);
-  const errEl  = document.getElementById('ven-error');
-  if (!prodId || isNaN(cant) || cant <= 0 || isNaN(precio) || precio < 0) { errEl.textContent='Completa todos los campos.'; errEl.classList.remove('hidden'); return; }
-  const prod = state.productos.find(function(p) { return p.id === prodId; });
-  const varianteId = tbVarLeer('ven', prod);
-  if (varianteId === null) { errEl.textContent='Elija la talla o color.'; errEl.classList.remove('hidden'); return; }
-  const variante = varianteId ? (prod.variantes || []).find(function(x) { return x.id === varianteId; }) : null;
-  const disponible = variante ? variante.stock : (prod ? prod.stock : 0);
-  if (!prod || disponible < cant) { errEl.textContent='Stock insuficiente. Disponible: ' + (disponible || 0); errEl.classList.remove('hidden'); return; }
+  const errEl = document.getElementById('ven-error');
+  // Si hay una línea escrita y sin agregar, entra a la cuenta sola.
+  const leida = leerLineaVenta();
+  if (leida.error) { errEl.textContent = leida.error; errEl.classList.remove('hidden'); return; }
+  if (leida.linea) {
+    const error = sumarLineaACuenta(leida.linea);
+    if (error) { errEl.textContent = error; errEl.classList.remove('hidden'); return; }
+    limpiarLineaVenta();
+    dibujarCarritoVenta();
+  }
+  if (ventaCarrito.length === 0) { errEl.textContent = 'Agregue al menos un producto.'; errEl.classList.remove('hidden'); return; }
   errEl.classList.add('hidden');
 
   const pago = tbPagoLeer('ven', errEl);
@@ -4586,14 +4694,18 @@ function submitVenta() {
     metodoPago: pago.metodoPago,
     referenciaPago: pago.referenciaPago,
     observacion: '',
-    items: [{
-      productoId: prodId,
-      nombreProducto: prod.nombre,
-      varianteId: varianteId || null,
-      cantidad: cant,
-      precioUnitario: precio
-    }]
+    items: ventaCarrito.map(function(l) {
+      const prod = state.productos.find(function(p) { return p.id === l.productoId; });
+      return {
+        productoId: l.productoId,
+        nombreProducto: prod ? prod.nombre : '',
+        varianteId: l.varianteId,
+        cantidad: l.cantidad,
+        precioUnitario: l.precio
+      };
+    })
   };
+  const totalVenta = ventaCarrito.reduce(function(suma, l) { return suma + l.cantidad * l.precio; }, 0);
 
   const resultado = window.javaBridge.crearVenta(JSON.stringify(venta));
 
@@ -4601,9 +4713,10 @@ function submitVenta() {
     errEl.textContent = resultado;
     errEl.classList.remove('hidden');
   } else {
+    ventaCarrito = [];
     closeModal('modal-venta');
     cargarEstadoDesdeJava();
-    showToast('Venta registrada por $ ' + fmt(cant * precio) + '.');
+    showToast('Venta registrada por $ ' + fmt(totalVenta) + '.');
     if (window.tbComprobanteTrasVenta) tbComprobanteTrasVenta(resultado);
   }
 }

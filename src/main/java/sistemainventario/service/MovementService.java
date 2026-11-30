@@ -4,6 +4,9 @@ import sistemainventario.manejo.InventoryHandling;
 import sistemainventario.manejo.InventoryHandlingFactory;
 import sistemainventario.manejo.StockLine;
 import sistemainventario.exception.ValidationException;
+import sistemainventario.model.ProductVariant;
+import sistemainventario.model.Sale;
+import sistemainventario.model.SaleItem;
 import sistemainventario.model.StockEntry;
 import sistemainventario.model.InventoryMovement;
 import sistemainventario.model.Product;
@@ -13,7 +16,10 @@ import sistemainventario.util.DateUtil;
 import sistemainventario.util.IdGenerator;
 import sistemainventario.util.QuantityUtil;
 
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -27,7 +33,17 @@ import java.util.Objects;
  * <p><b>Polimorfismo:</b> {@link #registrar} trabaja con
  * {@link InventoryMovement}; cada subclase decide si suma o resta stock.</p>
  */
-public class MovementService {
+public class MovementService implements InventoryService.RegistroDeStock {
+
+    /** Observación de la entrada que se crea sola al registrar un producto con unidades. */
+    public static final String OBS_INICIAL = "Inventario inicial";
+    /** Observación de la entrada que completa el historial de productos creados antes de esta versión. */
+    public static final String OBS_MIGRACION = "Inventario inicial (migración)";
+    /** Observación de la entrada que se crea sola al subir el stock desde la ficha del producto. */
+    public static final String OBS_AJUSTE = "Ajuste desde la ficha del producto";
+    /** Tipo y motivo de la salida que se crea sola al bajar el stock desde la ficha. */
+    public static final String TIPO_AJUSTE = "AJUSTE";
+
 
     private final InventoryService inventario;
     private final Repository<StockEntry> entradas;
@@ -163,5 +179,111 @@ public class MovementService {
         movimiento.registrar(IdGenerator.conPrefijo(movimiento.getPrefijoId()), DateUtil.ahora());
         repositorio.agregar(movimiento);
         return movimiento;
+    }
+
+    /**
+     * @param entrada una entrada vigente
+     * @return {@code true} si la creó TBalance sola (inventario inicial o ajuste de la ficha): no es una compra
+     */
+    public static boolean esEntradaAutomatica(StockEntry entrada) {
+        String obs = entrada.getObservacion();
+        return obs != null && (obs.equals(OBS_INICIAL) || obs.equals(OBS_MIGRACION) || obs.equals(OBS_AJUSTE));
+    }
+
+    @Override
+    public void productoCreado(Product nuevo) {
+        for (Map.Entry<String, BigDecimal> par : stockPorLinea(nuevo).entrySet()) {
+            anotarEntrada(nuevo.getId(), par.getKey(), par.getValue(), OBS_INICIAL);
+        }
+    }
+
+    @Override
+    public void stockCorregido(Product anterior, Product nuevo) {
+        Map<String, BigDecimal> antes = stockPorLinea(anterior);
+        Map<String, BigDecimal> despues = stockPorLinea(nuevo);
+        Map<String, BigDecimal> todas = new HashMap<>(antes);
+        despues.forEach((k, v) -> todas.putIfAbsent(k, BigDecimal.ZERO));
+        for (String linea : todas.keySet()) {
+            BigDecimal diferencia = despues.getOrDefault(linea, BigDecimal.ZERO)
+                    .subtract(antes.getOrDefault(linea, BigDecimal.ZERO));
+            if (diferencia.signum() > 0) {
+                anotarEntrada(nuevo.getId(), linea, diferencia, OBS_AJUSTE);
+            } else if (diferencia.signum() < 0) {
+                anotarSalida(nuevo.getId(), linea, diferencia.negate());
+            }
+        }
+    }
+
+    /**
+     * Completa el historial de los productos creados antes de que TBalance anotara el inventario
+     * inicial: si un producto tiene más unidades de las que explican sus entradas, sus salidas y sus
+     * ventas, la diferencia se anota una sola vez como "Inventario inicial (migración)". Si ya cuadra,
+     * no hace nada, así que se puede llamar cada vez que se abre el negocio.
+     *
+     * @param ventas las ventas del negocio (cuentan como unidades que salieron)
+     * @return cuántas entradas de migración se crearon
+     */
+    public int conciliarInventarioInicial(List<Sale> ventas) {
+        Map<String, BigDecimal> explicado = new HashMap<>();
+        for (StockEntry e : listarEntradas()) {
+            explicado.merge(clave(e.getProductoId(), e.getVarianteId()), e.getCantidad(), BigDecimal::add);
+        }
+        for (StockExit s : listarSalidas()) {
+            explicado.merge(clave(s.getProductoId(), s.getVarianteId()), s.getCantidad().negate(), BigDecimal::add);
+        }
+        for (Sale venta : ventas) {
+            if (venta.isAnulada()) {
+                continue;
+            }
+            for (SaleItem item : venta.getItems()) {
+                explicado.merge(clave(item.getProductoId(), item.getVarianteId()), item.getCantidad().negate(), BigDecimal::add);
+            }
+        }
+        int creadas = 0;
+        for (Product producto : inventario.listarTodos()) {
+            for (Map.Entry<String, BigDecimal> par : stockPorLinea(producto).entrySet()) {
+                BigDecimal falta = par.getValue().subtract(
+                        explicado.getOrDefault(clave(producto.getId(), par.getKey()), BigDecimal.ZERO));
+                if (falta.signum() > 0) {
+                    anotarEntrada(producto.getId(), par.getKey(), falta, OBS_MIGRACION);
+                    creadas++;
+                }
+            }
+        }
+        return creadas;
+    }
+
+    /** Stock por línea: la clave es el ID de la variante, o "" si el producto es simple. */
+    private static Map<String, BigDecimal> stockPorLinea(Product producto) {
+        Map<String, BigDecimal> lineas = new HashMap<>();
+        if (producto.tieneVariantes()) {
+            for (ProductVariant v : producto.variantesActivas()) {
+                if (v.getStock() != null && v.getStock().signum() > 0) {
+                    lineas.put(v.getId(), v.getStock());
+                }
+            }
+        } else if (producto.getStock() != null && producto.getStock().signum() > 0) {
+            lineas.put("", producto.getStock());
+        }
+        return lineas;
+    }
+
+    private static String clave(String productoId, String varianteId) {
+        return productoId + "|" + (varianteId == null ? "" : varianteId);
+    }
+
+    /** Anota la entrada sin tocar el stock: el producto ya quedó con esas unidades al guardarse. */
+    private void anotarEntrada(String productoId, String linea, BigDecimal cantidad, String observacion) {
+        StockEntry entrada = new StockEntry(null, productoId, null, cantidad, 0, null, observacion);
+        entrada.setVarianteId(linea.isEmpty() ? null : linea);
+        entrada.registrar(IdGenerator.conPrefijo(entrada.getPrefijoId()), DateUtil.ahora());
+        entradas.agregar(entrada);
+    }
+
+    private void anotarSalida(String productoId, String linea, BigDecimal cantidad) {
+        StockExit salida = new StockExit(null, productoId, cantidad, OBS_AJUSTE, null, TIPO_AJUSTE);
+        salida.setVarianteId(linea.isEmpty() ? null : linea);
+        salida.registrar(IdGenerator.conPrefijo(salida.getPrefijoId()), DateUtil.ahora());
+        salidas.agregar(salida);
     }
 }

@@ -68,11 +68,14 @@ public class ProfileServicesFactory {
                         return null;
                     }
                 }).orElse(null));
+        MovementService movimientos = new MovementService(inventario, almacen.entradas(perfilId), almacen.salidas(perfilId));
+        inventario.usarRegistroDeStock(movimientos);
+        movimientos.conciliarInventarioInicial(ventas.listarTodas());
         return new ProfileServices(
                 inventario,
                 categorias,
                 new SupplierService(almacen.proveedores(perfilId)),
-                new MovementService(inventario, almacen.entradas(perfilId), almacen.salidas(perfilId)),
+                movimientos,
                 ventas,
                 new CreditService(ventas, almacen.abonos(perfilId)),
                 gastos);
